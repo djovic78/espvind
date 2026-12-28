@@ -1,6 +1,6 @@
 # ESP STARKMOD
 
-**ESP STARKMOD** is a complete DIY smart air purifier powered by **ESP32** and **ESPHome**, built for a compact 3D-printing and electronics workshop (~1.6 m × 3.0 m, approx. 12 m³ air volume). It focuses on reliable filtration of ultrafine particles (UFPs) and volatile organic compounds (VOCs) from 3D printing and soldering at low noise levels, with **100 % local Home Assistant integration** (no cloud or proprietary hubs).
+**ESP STARKMOD** is a complete DIY smart air purifier powered by **Seeed Studio XIAO ESP32-S3** and **ESPHome**, designed for workshops and small rooms up to **10 m² × 2.5 m (~25 m³ air volume)**. It focuses on reliable filtration of ultrafine particles (UFPs) and volatile organic compounds (VOCs) from 3D printing and soldering at low noise levels, with **100 % local Home Assistant integration** (no cloud or proprietary hubs) and hardware readiness for **Matter over Wi-Fi**.
 
 ---
 
@@ -8,10 +8,12 @@
 
 * **Proven filter media:** Uses affordable, widely available **IKEA STARKVIND** replacement filters (E12 particulate filter + activated carbon gas filter in series).
 * **Compact 3D-printed enclosure:** Slim form factor designed for a 300 × 300 mm build plate (e.g., RatRig V-Core 4), printed in PETG or ASA with tool-less filter swaps.
-* **Accurate environmental sensing:** **Sensirion SEN55** (I²C) measures PM1.0, PM2.5, PM4.0, PM10, VOC Index, NOx Index, temperature, and relative humidity.
-* **Quiet, high-static-pressure airflow:** Dual 4-pin PWM fans (25 kHz) with individual tachometer feedback per fan for fault detection.
-* **Autonomous `Auto` mode:** Proportional speed control based on PM2.5 and VOC Index runs **directly on the ESP32** — even during Wi-Fi or Home Assistant outages.
+* **Next-gen Sensirion sensing (`SEN65`):** Compact `55.2 × 25.6 × 21.3 mm` all-in-one module (3.3 V, I²C) measuring PM1.0, PM2.5, PM4.0, PM10, VOC Index, NOx Index, temperature, and humidity — with **drop-in upgrade support for `SEN66` (+ CO₂)**.
+* **Dead-front 8×16 RGB LED matrix:** Two compact chained 8×8 **WS2812B-2020** modules behind a diffused printed front and light baffle show color-coded air quality, a red `!` alert, fan duty, and filter warnings with zero burn-in.
+* **Quiet, budget-friendly dual 140 mm fans:** Starts with **2× Arctic P14 PWM PST** (25 kHz PWM, individual RPM monitoring) and uses the timeless 140 mm mounting pattern for easy upgrades (`Arctic P14 Max`, `Noctua NF-A14x25 G2 PWM`).
+* **Autonomous `Auto` mode:** Proportional speed control based on PM2.5 and VOC Index runs **directly on the ESP32-S3** — even during Wi-Fi or Home Assistant outages.
 * **Filter maintenance tracking:** Persistent operating-hours counter (with remaining life percentage and reset button) built right into the firmware.
+* **Custom PCB roadmap:** Designed around the castellated **XIAO ESP32-S3** module, standard 6-pin JST GH sensor header, and fixed-voltage power regulation for a straightforward future carrier PCB.
 
 > [!IMPORTANT]
 > **Before final CAD export:** Measure the exact physical dimensions of your IKEA STARKVIND filters (they can vary slightly by production revision) before exporting and printing the enclosure parts (see [SPEC.md](SPEC.md)).
@@ -43,32 +45,39 @@ ESP STARKMOD/
 
 ## Hardware Bill of Materials (BOM)
 
-| Category | Component | Qty | Notes |
-| :--- | :--- | :---: | :--- |
-| **Particulate filter** | IKEA STARKVIND E12 (`404.619.37`) | 1× | HEPA class E12; verify physical dimensions before CAD export |
-| **Gas filter** | IKEA STARKVIND Activated Carbon (`204.881.36`) | 1× | Installed in series behind the particulate filter |
-| **Controller** | ESP32 DevKit (`esp32dev`, WROOM-32D/E) | 1× | Alternatively ESP32-S3 (adjust board & GPIOs in YAML) |
-| **Sensors** | Sensirion SEN55 (incl. 6-pin JST GH cable) | 1× | 5 V supply; tie `SEL` to `GND` for I²C mode |
-| **Fans** | Noctua NF-A14 industrialPPC-3000 PWM | 2× | Alternatively 2× Phanteks T30-120 or a 24 V radial blower |
-| **Power supply** | 12 V DC PSU (2–3 A) | 1× | Use 24 V DC if running 24 V fans |
-| **Buck converter** | DC-DC buck converter (12/24 V → 5.0 V) | 1× | Powers ESP32, SEN55 & optional WS2812B LED |
-| **Status LED** | Single WS2812B LED + 330 Ω resistor | optional | Air quality indicator, toggleable in Home Assistant |
-| **Enclosure & seal** | PETG / ASA filament, TPU gasket or foam tape | — | Prevents air bypass around the filter stack |
+All core parts are chosen for straightforward EU availability (plus US compatibility), long-term supply (5+ years), and an easy transition to a future custom carrier PCB.
+
+| Category | Component (v1 Baseline) | Qty | Upgrade / Drop-in Option | Est. Price (EU) |
+| :--- | :--- | :---: | :--- | :---: |
+| **Controller (MCU)** | **Seeed Studio XIAO ESP32-S3** (Pre-Soldered, 8 MB Flash / 8 MB PSRAM) | 1× | Castellated SMD mount on custom PCB | ~€10 |
+| **Environmental sensor** | **Sensirion SEN65** (`SEN65-SIN-T`, 3.3 V, I²C `0x6B`) + 6-pin JST GH cable | 1× | **Sensirion SEN66** (+ CO₂, identical footprint & pinout) | ~€32–36 |
+| **Display (Matrix)** | **Compact 8×16 WS2812B-2020** RGB LED matrix (2× 8×8 chained, ~64 × 32 mm) | 1× | Optional I²C OLED (shares I²C bus, 0 extra GPIOs) | ~€10–14 |
+| **Fans (25 m³ target)** | **Arctic P14 PWM PST** (140 mm, 12 V, 200–1,700 RPM, 0 % stop) | 2× | `Arctic P14 Max` (high boost) or `Noctua NF-A14x25 G2 PWM` (silent) | ~€16–22 |
+| **Power supply** | **Mean Well GST36E12** (12 V DC / 3 A, 36 W, 5.5 × 2.1 mm barrel plug) | 1× | 24 V PSU (if using a 24 V-rated custom PCB & fans) | ~€15–18 |
+| **5 V buck converter** | **Pololu D24V22F5** (fixed 5.0 V / 2.2 A, up to 36 V input, no potentiometer) | 1× | Integrated buck IC on future custom PCB | ~€8–10 |
+| **Particulate filter** | **IKEA STARKVIND E12** (`404.619.37`) | 1× | Verify physical dimensions before CAD export | ~€12–15 |
+| **Gas filter** | **IKEA STARKVIND Activated Carbon** (`204.881.36`) | 1× | Installed in series behind particulate filter | ~€10–13 |
+| **Small parts** | 330 Ω resistor (LED data), 470 µF + 100 µF caps, DC barrel jack, 4-pin headers | — | — | ~€5–10 |
+| **Estimated total** | *(excluding 3D-printer filament & gasket tape)* | | | **~€120–145** |
+
+*Prices are approximate EU retail/distributor estimates (incl. typical VAT where applicable) as of late 2026. The SEN65 bare module is often sold without a cable — include a 6-pin JST GH 1.25 mm jumper harness for breadboard prototyping.*
 
 ---
 
-## Pinout Quick Reference
+## Pinout Quick Reference (XIAO ESP32-S3)
 
-Detailed wiring diagrams, safety notes, and full connector pinouts are available in [hardware/wiring.md](hardware/wiring.md).
+Detailed wiring diagrams, safety warnings (especially **3.3 V ONLY** for SEN65!), and full connector pinouts are available in [hardware/wiring.md](hardware/wiring.md).
 
-| ESP32 GPIO | Function | Connection |
-| :--- | :--- | :--- |
-| `GPIO21` | `I²C SDA` | Sensirion SEN55 Pin 3 (`SDA`) |
-| `GPIO22` | `I²C SCL` | Sensirion SEN55 Pin 4 (`SCL`) |
-| `GPIO25` | `PWM` (25 kHz) | Fan 1 & Fan 2 Pin 4 (`PWM`, parallel) |
-| `GPIO26` | `TACH 1` (internal pull-up) | Fan 1 Pin 3 (`TACH`) |
-| `GPIO27` | `TACH 2` (internal pull-up) | Fan 2 Pin 3 (`TACH`) |
-| `GPIO32` | `LED Data` (optional) | WS2812B `DIN` via 330 Ω series resistor |
+| XIAO Pin | ESP32-S3 GPIO | Function | Connection |
+| :--- | :--- | :--- | :--- |
+| `D4` | `GPIO5` | `I²C SDA` | Sensirion SEN65 Pin 3 (`SDA`) (+ optional I²C OLED) |
+| `D5` | `GPIO6` | `I²C SCL` | Sensirion SEN65 Pin 4 (`SCL`) (+ optional I²C OLED) |
+| `D0` | `GPIO1` | `PWM` (25 kHz) | Fan 1 & Fan 2 Pin 4 (`PWM`, parallel) |
+| `D1` | `GPIO2` | `TACH 1` (internal pull-up) | Fan 1 Pin 3 (`TACH`) |
+| `D3` | `GPIO4` | `TACH 2` (internal pull-up) | Fan 2 Pin 3 (`TACH`) |
+| `D10` | `GPIO9` | `LED Matrix Data` | WS2812B-2020 Matrix 1 `DIN` via 330 Ω resistor (`DOUT → DIN` to Matrix 2) |
+| `D8` | `GPIO7` | *Reserved* | Optional 12 V fan-power MOSFET on future custom PCB |
+| `D9` | `GPIO8` | *Reserved* | Optional local tactile button |
 
 ---
 
@@ -83,10 +92,10 @@ cp esphome/secrets.yaml.example esphome/secrets.yaml
 openssl rand -base64 32   # Generates a 32-byte Base64 key for api_encryption_key
 ```
 
-### 2. Initial Flash (USB)
+### 2. Initial Flash (USB-C)
 
 > [!WARNING]
-> Disconnect the external `5 V` rail from the buck converter to the ESP32 `5V`/`VIN` pin before connecting USB.
+> Disconnect the external `5 V` rail from the Pololu buck converter to the XIAO `5V` pin before connecting USB-C.
 
 ```bash
 esphome run esphome/esp-starkmod.yaml
@@ -96,7 +105,7 @@ Alternatively, compile and flash via the **ESPHome Dashboard** add-on in Home As
 
 ### 3. Add to Home Assistant
 
-1. On first boot, the ESP32 joins your Wi-Fi and is automatically discovered in Home Assistant under **Settings → Devices & Services** via **ESPHome**.
+1. On first boot, the XIAO ESP32-S3 joins your Wi-Fi and is automatically discovered in Home Assistant under **Settings → Devices & Services** via **ESPHome**.
 2. Click **Configure** and enter the `api_encryption_key` from your `secrets.yaml`.
 3. If Wi-Fi is unreachable, the device brings up a fallback hotspot (`ESP-STARKMOD-Fallback`) using `ap_password`.
 
@@ -105,12 +114,12 @@ Alternatively, compile and flash via the **ESPHome Dashboard** add-on in Home As
 | Domain | Entities | Description |
 | :--- | :--- | :--- |
 | `fan` | `Air Purifier` | Stepless 0–100 %, presets: `Auto`, `Silent`, `Print`, `Boost / VOC-Purge` |
-| `sensor` | `PM1.0`, `PM2.5`, `PM4.0`, `PM10`, `VOC Index`, `NOx Index`, `Temperature`, `Humidity` | Sensirion SEN55 readings (10 s interval) |
+| `sensor` | `PM1.0`, `PM2.5`, `PM4.0`, `PM10`, `VOC Index`, `NOx Index`, `Temperature`, `Humidity` | Sensirion SEN65 readings via `sen6x` (10 s interval; optional `CO₂` with SEN66) |
 | `sensor` | `Fan 1 RPM`, `Fan 2 RPM`, `Effective Fan Duty` | Individual tachometer monitoring & applied PWM duty |
 | `sensor` | `Filter Operating Hours`, `Filter Remaining Life` | Persistent runtime counter & estimated remaining filter life |
 | `number` | `Auto PM2.5 Low/High`, `Auto VOC Low/High`, `Filter Lifetime Target` | Flash-persisted thresholds for `Auto` mode & filter replacement |
-| `switch` | `Status LED` | Turns the optional WS2812B air quality indicator on/off |
-| `button` | `Reset Filter Timer`, `SEN55 Manual Fan Clean`, `Restart` | Maintenance actions & device reboot |
+| `switch` | `LED Matrix Display` | Turns the compact 8×16 WS2812B-2020 dead-front matrix on/off |
+| `button` | `Reset Filter Timer`, `SEN65 Manual Fan Clean`, `Restart` | Maintenance actions & device reboot |
 | `sensor` | `Wi-Fi Signal`, `Uptime` | Diagnostic metrics |
 
 ---

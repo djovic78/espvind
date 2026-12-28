@@ -1,19 +1,28 @@
 # ESP STARKMOD - Production ESPHome Configuration
-# DIY Smart Air Purifier for 3D-Printing & Electronics Workshops
-# Hardware: ESP32 DevKit, Sensirion SEN55 (I2C), 2x 4-Pin 25 kHz PWM Fans,
-#           optional single WS2812B AQI status LED.
+# DIY Smart Air Purifier for Workshops & Rooms up to 10 m² x 2.5 m (~25 m³)
+# Hardware: Seeed Studio XIAO ESP32-S3 (8 MB Flash / 8 MB PSRAM),
+#           Sensirion SEN65 (3.3 V, I2C 0x6B; drop-in compatible with SEN66),
+#           2x Arctic P14 PWM PST (140 mm, 12 V, 25 kHz PWM),
+#           Compact 8x16 WS2812B-2020 RGB LED Matrix (2x 8x8 chained).
 
 substitutions:
   device_name: esp-starkmod
   friendly_name: "ESP STARKMOD"
 
-  # GPIO mapping (safe for classic ESP32-WROOM-32D/E & WROVER modules)
-  pin_i2c_sda: GPIO21
-  pin_i2c_scl: GPIO22
-  pin_fan_pwm: GPIO25
-  pin_fan1_tach: GPIO26
-  pin_fan2_tach: GPIO27
-  pin_status_led: GPIO32
+  # Seeed Studio XIAO ESP32-S3 GPIO mapping
+  # D4 = GPIO5  (I2C SDA)     -> Sensirion SEN65 Pin 3 (+ optional I2C OLED)
+  # D5 = GPIO6  (I2C SCL)     -> Sensirion SEN65 Pin 4 (+ optional I2C OLED)
+  # D0 = GPIO1  (25 kHz PWM)  -> Fan 1 & Fan 2 Pin 4 (parallel)
+  # D1 = GPIO2  (TACH 1)      -> Fan 1 Pin 3
+  # D3 = GPIO4  (TACH 2)      -> Fan 2 Pin 3
+  # D10 = GPIO9 (LED Matrix)  -> WS2812B-2020 Matrix 1 DIN (via 330 Ohm)
+  # Reserved free pins: D8 (GPIO7, optional 12 V MOSFET), D9 (GPIO8, optional button)
+  pin_i2c_sda: GPIO5
+  pin_i2c_scl: GPIO6
+  pin_fan_pwm: GPIO1
+  pin_fan1_tach: GPIO2
+  pin_fan2_tach: GPIO4
+  pin_led_matrix: GPIO9
 
   # PWM duty cycles for presets (0.00 - 1.00)
   pwm_auto_min: "0.20"
@@ -27,20 +36,23 @@ substitutions:
 esphome:
   name: ${device_name}
   friendly_name: ${friendly_name}
-  comment: "Smart workshop air purifier (SEN55 + dual 25 kHz PWM fans + autonomous Auto mode)"
+  comment: "Smart workshop air purifier (XIAO ESP32-S3 + SEN65 + 2x P14 + 8x16 WS2812B-2020 matrix)"
   on_boot:
     priority: -100
     then:
       - script.execute: update_filter_sensors
       - script.execute: apply_fan_preset
-      - script.execute: update_status_led
 
 esp32:
-  board: esp32dev
+  board: seeed_xiao_esp32s3
+  variant: esp32s3
   framework:
     type: esp-idf
-  # For ESP32-S3 DevKitC-1, replace `esp32dev` with e.g. `esp32-s3-devkitc-1`
-  # and verify GPIO assignments in substitutions above.
+
+# Octal PSRAM provides ample headroom for future Matter-over-Wi-Fi & display fonts
+psram:
+  mode: octal
+  speed: 80MHz
 
 # Reduce flash wear while persisting filter operating hours
 preferences:
@@ -66,12 +78,12 @@ wifi:
 
 captive_portal:
 
-# I2C bus for Sensirion SEN55 (connect SEN55 SEL pin to GND to enable I2C)
+# I2C bus for Sensirion SEN65 / SEN66 (strictly 3.3 V VDD!) and optional I2C OLED
 i2c:
   sda: ${pin_i2c_sda}
   scl: ${pin_i2c_scl}
   scan: true
-  frequency: 50kHz
+  frequency: 100kHz
 
 # Persistent & runtime state variables
 globals:
@@ -129,39 +141,102 @@ fan:
             duty = std::max(0.0f, std::min(1.0f, duty));
             id(current_pwm_duty) = duty;
             id(effective_fan_duty).publish_state(duty * 100.0f);
-        - script.execute: update_status_led
     on_turn_off:
       then:
         - lambda: |-
             id(fan_pwm)->set_level(0.0f);
             id(current_pwm_duty) = 0.0f;
             id(effective_fan_duty).publish_state(0.0f);
-        - script.execute: update_status_led
 
-# Optional single WS2812B status LED (controlled via Status LED switch)
+# Compact 8x16 WS2812B-2020 RGB LED matrix (2x 8x8 panels chained DOUT -> DIN)
 light:
   - platform: esp32_rmt_led_strip
-    id: status_led
-    pin: ${pin_status_led}
-    num_leds: 1
+    id: led_matrix_light
+    pin: ${pin_led_matrix}
+    num_leds: 128
     chipset: ws2812
     rgb_order: GRB
     internal: true
-    default_transition_length: 300ms
 
 switch:
   - platform: template
-    id: status_led_enabled
-    name: "Status LED"
-    icon: "mdi:led-on"
+    id: led_matrix_enabled
+    name: "LED Matrix Display"
+    icon: "mdi:led-strip-variant"
     restore_mode: RESTORE_DEFAULT_ON
     optimistic: true
-    on_turn_on:
-      then:
-        - script.execute: update_status_led
-    on_turn_off:
-      then:
-        - script.execute: update_status_led
+
+# Dead-front 8x16 matrix renderer (self-contained; no external font file needed)
+# Tip: To render scrolling text like "GAS FILTER" or numeric PM2.5/% readouts,
+# add a compact pixel TTF under `font:` and call `it.printf(...)` inside the lambda.
+display:
+  - platform: addressable_light
+    id: led_matrix_display
+    addressable_light_id: led_matrix_light
+    width: 16
+    height: 8
+    update_interval: 250ms
+    pixel_mapper: |-
+      // Two 8x8 progressive-row panels chained left-to-right (0..63, then 64..127).
+      // For serpentine/zigzag panels, swap odd rows: `int lx = (y % 2 == 0) ? px : (7 - px);`
+      if (x < 8) {
+        return (y * 8) + x;
+      }
+      return 64 + (y * 8) + (x - 8);
+    lambda: |-
+      it.fill(Color::BLACK);
+
+      if (!id(led_matrix_enabled).state || !id(purifier_fan)->state) {
+        return;
+      }
+
+      // Compute normalized air-quality severity (0.0 = clean, 1.0 = high pollution)
+      const float pm25 = id(sen65_pm2_5).state;
+      const float voc = id(sen65_voc_index).state;
+      const float pm_low = id(auto_pm25_low).state;
+      const float pm_high = std::max(pm_low + 1.0f, id(auto_pm25_high).state);
+      const float voc_low = id(auto_voc_low).state;
+      const float voc_high = std::max(voc_low + 1.0f, id(auto_voc_high).state);
+
+      float pm_ratio = 0.0f;
+      float voc_ratio = 0.0f;
+      if (!std::isnan(pm25)) {
+        pm_ratio = std::max(0.0f, std::min(1.0f, (pm25 - pm_low) / (pm_high - pm_low)));
+      }
+      if (!std::isnan(voc)) {
+        voc_ratio = std::max(0.0f, std::min(1.0f, (voc - voc_low) / (voc_high - voc_low)));
+      }
+
+      const float severity = std::max(pm_ratio, voc_ratio);
+      const float filter_life = id(filter_remaining_life).state;
+
+      // High pollution alert -> bold centered red exclamation mark "!" (~25% dimmed)
+      if (severity >= 0.65f) {
+        const Color alert_red(64, 4, 0);
+        it.filled_rectangle(7, 0, 2, 5, alert_red);
+        it.filled_rectangle(7, 6, 2, 2, alert_red);
+        return;
+      }
+
+      // Filter replacement warning (<= 5% remaining) -> dimmed amber border
+      if (!std::isnan(filter_life) && filter_life <= 5.0f) {
+        const Color warn_amber(64, 34, 0);
+        it.rectangle(0, 0, 16, 8, warn_amber);
+      }
+
+      // Normal running state (dead-front dimmed RGB values <= 64):
+      // Left half (cols 2..6): AQI status bar (green -> amber)
+      Color aqi_color(0, 64, 10);
+      if (severity >= 0.25f) {
+        aqi_color = Color(64, 38, 0);
+      }
+      const int aqi_height = std::max(1, std::min(6, static_cast<int>(std::round(1.0f + severity * 5.0f))));
+      it.filled_rectangle(2, 7 - aqi_height, 5, aqi_height, aqi_color);
+
+      // Right half (cols 9..13): Effective fan duty bar (cool blue-white)
+      const Color fan_color(12, 36, 64);
+      const int duty_height = std::max(1, std::min(6, static_cast<int>(std::round(id(current_pwm_duty) * 6.0f))));
+      it.filled_rectangle(9, 7 - duty_height, 5, duty_height, fan_color);
 
 # Configurable thresholds for autonomous Auto mode and filter tracking
 number:
@@ -245,14 +320,19 @@ button:
             ESP_LOGI("filter", "Filter operating hours counter reset to 0.");
         - script.execute: update_filter_sensors
 
+  # SEN6x requires stopping measurement before starting a manual fan clean cycle
   - platform: template
-    id: sen55_manual_clean
-    name: "SEN55 Manual Fan Clean"
+    id: sen65_manual_clean
+    name: "SEN65 Manual Fan Clean"
     icon: "mdi:fan-auto"
     entity_category: diagnostic
     on_press:
       then:
-        - sen5x.start_fan_autoclean: sen55_sensor
+        - sen6x.stop_measurement: sen65_sensor
+        - delay: 2s
+        - sen6x.start_fan_cleaning: sen65_sensor
+        - delay: 11s
+        - sen6x.start_measurement: sen65_sensor
 
   - platform: restart
     name: "Restart"
@@ -260,45 +340,49 @@ button:
 
 # Sensors
 sensor:
-  # Sensirion SEN55 environmental sensor (I2C address 0x69)
-  - platform: sen5x
-    id: sen55_sensor
-    address: 0x69
+  # Sensirion SEN65 environmental sensor (3.3 V ONLY, I2C address 0x6B)
+  # Drop-in upgrade to SEN66: change `type: SEN66` and uncomment `co2:` below.
+  - platform: sen6x
+    id: sen65_sensor
+    type: SEN65
+    address: 0x6B
     update_interval: 10s
-    store_baseline: true
-    auto_cleaning_interval: 168h
     pm_1_0:
-      id: sen55_pm1_0
+      id: sen65_pm1_0
       name: "PM1.0"
       accuracy_decimals: 1
     pm_2_5:
-      id: sen55_pm2_5
+      id: sen65_pm2_5
       name: "PM2.5"
       accuracy_decimals: 1
     pm_4_0:
-      id: sen55_pm4_0
+      id: sen65_pm4_0
       name: "PM4.0"
       accuracy_decimals: 1
     pm_10_0:
-      id: sen55_pm10_0
+      id: sen65_pm10_0
       name: "PM10"
       accuracy_decimals: 1
     voc_index:
-      id: sen55_voc_index
+      id: sen65_voc_index
       name: "VOC Index"
       accuracy_decimals: 0
     nox_index:
-      id: sen55_nox_index
+      id: sen65_nox_index
       name: "NOx Index"
       accuracy_decimals: 0
     temperature:
-      id: sen55_temperature
+      id: sen65_temperature
       name: "Temperature"
       accuracy_decimals: 1
     humidity:
-      id: sen55_humidity
+      id: sen65_humidity
       name: "Humidity"
       accuracy_decimals: 1
+    # co2:
+    #   id: sen66_co2
+    #   name: "CO2"
+    #   accuracy_decimals: 0
 
   # Fan 1 tachometer (standard 4-pin PC fans emit 2 pulses per revolution)
   - platform: pulse_counter
@@ -321,7 +405,7 @@ sensor:
     filters:
       - multiply: 0.5
 
-  # Fan 2 tachometer
+  # Fan 2 tachometer (wire individually — do not rely on Arctic PST splitter for TACH 2)
   - platform: pulse_counter
     id: fan2_rpm
     name: "Fan 2 RPM"
@@ -433,7 +517,6 @@ script:
                 && id(purifier_fan)->get_preset_mode() == "Auto";
           then:
             - script.execute: run_auto_control
-      - script.execute: update_status_led
 
   # Autonomous proportional Auto controller (runs locally even if Wi-Fi/HA is down)
   - id: run_auto_control
@@ -447,8 +530,8 @@ script:
           }
 
           const float min_duty = ${pwm_auto_min};
-          const float pm25 = id(sen55_pm2_5).state;
-          const float voc = id(sen55_voc_index).state;
+          const float pm25 = id(sen65_pm2_5).state;
+          const float voc = id(sen65_voc_index).state;
 
           const float pm_low = id(auto_pm25_low).state;
           const float pm_high = std::max(pm_low + 1.0f, id(auto_pm25_high).state);
@@ -467,7 +550,7 @@ script:
             voc_ratio = std::max(0.0f, std::min(1.0f, voc_ratio));
           }
 
-          // Fall back cleanly to min_duty while SEN55 readings are still warming up
+          // Fall back cleanly to min_duty while SEN65 readings are still warming up
           const float demand = std::max(pm_ratio, voc_ratio);
           const float raw_target = min_duty + demand * (1.0f - min_duty);
 
@@ -483,62 +566,6 @@ script:
 
           ESP_LOGD("auto", "PM2.5=%.1f (%.2f), VOC=%.0f (%.2f), target=%.0f%%, out=%.0f%%",
                    pm25, pm_ratio, voc, voc_ratio, raw_target * 100.0f, smoothed * 100.0f);
-
-  # Optional AQI status LED (green = good, amber = moderate, red = high)
-  - id: update_status_led
-    mode: single
-    then:
-      - lambda: |-
-          if (!id(status_led_enabled).state || !id(purifier_fan)->state) {
-            auto call = id(status_led)->turn_off();
-            call.set_transition_length(300);
-            call.perform();
-            return;
-          }
-
-          const float pm25 = id(sen55_pm2_5).state;
-          const float voc = id(sen55_voc_index).state;
-          const float pm_low = id(auto_pm25_low).state;
-          const float pm_high = std::max(pm_low + 1.0f, id(auto_pm25_high).state);
-          const float voc_low = id(auto_voc_low).state;
-          const float voc_high = std::max(voc_low + 1.0f, id(auto_voc_high).state);
-
-          float pm_ratio = 0.0f;
-          float voc_ratio = 0.0f;
-          if (!std::isnan(pm25)) {
-            pm_ratio = std::max(0.0f, std::min(1.0f, (pm25 - pm_low) / (pm_high - pm_low)));
-          }
-          if (!std::isnan(voc)) {
-            voc_ratio = std::max(0.0f, std::min(1.0f, (voc - voc_low) / (voc_high - voc_low)));
-          }
-
-          const float severity = std::max(pm_ratio, voc_ratio);
-          float r = 0.0f;
-          float g = 1.0f;
-          float b = 0.0f;
-
-          if (severity >= 0.65f) {
-            // Poor air quality -> red
-            r = 1.0f;
-            g = 0.05f;
-            b = 0.0f;
-          } else if (severity >= 0.25f) {
-            // Moderate air quality -> amber/yellow
-            r = 1.0f;
-            g = 0.60f;
-            b = 0.0f;
-          } else {
-            // Good air quality -> green
-            r = 0.0f;
-            g = 1.0f;
-            b = 0.15f;
-          }
-
-          auto call = id(status_led)->turn_on();
-          call.set_rgb(r, g, b);
-          call.set_brightness(0.25f);
-          call.set_transition_length(500);
-          call.perform();
 
   # Publish filter operating hours and remaining life percentage
   - id: update_filter_sensors
@@ -556,7 +583,6 @@ interval:
   - interval: 10s
     then:
       - script.execute: run_auto_control
-      - script.execute: update_status_led
 
   - interval: 60s
     then:

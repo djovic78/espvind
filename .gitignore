@@ -1,0 +1,37 @@
+# ESPHome build artifacts and secrets
+.esphome/
+esphome/.esphome/
+**/secrets.yaml
+*.bin
+*.elf
+*.uf2
+
+# Python / virtual environments / tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*~
+*.swp
+.vscode/
+.idea/
+
+# CAD & KiCad temporary / backup files
+*.FCStd1
+*.FCBak
+~$*.sld*
+*.lck
+*.bak
+*.tmp
+*-backups/
+*.kicad_pcb-bak
+*.kicad_sch-bak
+fp-info-cache
+_autosave-*

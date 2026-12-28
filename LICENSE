@@ -1,0 +1,33 @@
+ESP STARKMOD — Dual License Notice
+Copyright (c) 2026 Denis Jovic
+
+This repository contains both software/firmware and hardware/CAD/documentation
+files. Different licenses apply to each category as specified below:
+
+1. Software & Firmware (`esphome/` and any source code or scripts)
+   Licensed under the GNU General Public License v3.0 or later
+   (SPDX-License-Identifier: GPL-3.0-or-later).
+   Full license text: LICENSES/GPL-3.0-or-later.txt
+
+   You are free to use, study, share, and modify the software, provided that
+   any distributed modifications or derivative works are released under the
+   same license (strong copyleft).
+
+2. Hardware, CAD & Documentation (`cad/`, `hardware/`, `docs/`, `SPEC.md`,
+   `README.md`, `CONTRIBUTING.md`, images, and diagrams)
+   Licensed under the Creative Commons Attribution-NonCommercial-ShareAlike
+   4.0 International License (SPDX-License-Identifier: CC-BY-NC-SA-4.0).
+   Full license text: LICENSES/CC-BY-NC-SA-4.0.txt
+
+   You are free to build, share, and adapt these files for non-commercial
+   purposes, provided you give appropriate credit and distribute your
+   adaptations under the same license.
+
+Commercial Use & Kits
+---------------------
+Commercial distribution, sale of assembled units, or sale of DIY kits based on
+the hardware, CAD, or documentation files in this repository is NOT permitted
+without prior written permission from the copyright holder.
+
+For commercial licensing inquiries or official kit requests, please open a
+GitHub issue or contact the maintainer directly.

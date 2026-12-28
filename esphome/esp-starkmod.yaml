@@ -1,0 +1,567 @@
+# ESP STARKMOD - Production ESPHome Configuration
+# DIY Smart Air Purifier for 3D-Printing & Electronics Workshops
+# Hardware: ESP32 DevKit, Sensirion SEN55 (I2C), 2x 4-Pin 25 kHz PWM Fans,
+#           optional single WS2812B AQI status LED.
+
+substitutions:
+  device_name: esp-starkmod
+  friendly_name: "ESP STARKMOD"
+
+  # GPIO mapping (safe for classic ESP32-WROOM-32D/E & WROVER modules)
+  pin_i2c_sda: GPIO21
+  pin_i2c_scl: GPIO22
+  pin_fan_pwm: GPIO25
+  pin_fan1_tach: GPIO26
+  pin_fan2_tach: GPIO27
+  pin_status_led: GPIO32
+
+  # PWM duty cycles for presets (0.00 - 1.00)
+  pwm_auto_min: "0.20"
+  pwm_silent: "0.25"
+  pwm_print: "0.55"
+  pwm_boost: "1.00"
+
+  # Default filter service life target in hours
+  default_filter_lifetime_h: "1500"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  comment: "Smart workshop air purifier (SEN55 + dual 25 kHz PWM fans + autonomous Auto mode)"
+  on_boot:
+    priority: -100
+    then:
+      - script.execute: update_filter_sensors
+      - script.execute: apply_fan_preset
+      - script.execute: update_status_led
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+  # For ESP32-S3 DevKitC-1, replace `esp32dev` with e.g. `esp32-s3-devkitc-1`
+  # and verify GPIO assignments in substitutions above.
+
+# Reduce flash wear while persisting filter operating hours
+preferences:
+  flash_write_interval: 15min
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "ESP-STARKMOD-Fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+# I2C bus for Sensirion SEN55 (connect SEN55 SEL pin to GND to enable I2C)
+i2c:
+  sda: ${pin_i2c_sda}
+  scl: ${pin_i2c_scl}
+  scan: true
+  frequency: 50kHz
+
+# Persistent & runtime state variables
+globals:
+  - id: filter_runtime_seconds
+    type: float
+    restore_value: true
+    initial_value: "0.0"
+
+  - id: current_pwm_duty
+    type: float
+    restore_value: false
+    initial_value: "0.0"
+
+  - id: auto_smoothed_duty
+    type: float
+    restore_value: false
+    initial_value: "${pwm_auto_min}"
+
+# 25 kHz hardware PWM output shared by both 4-pin fans (parallel PWM line)
+output:
+  - platform: ledc
+    id: fan_pwm
+    pin: ${pin_fan_pwm}
+    frequency: 25000 Hz
+
+# Fan entity exposed to Home Assistant
+# IMPORTANT: In ESPHome FanCall::validate_(), manually setting `speed` clears
+# `preset_mode`. Therefore preset handlers and the autonomous Auto controller
+# write directly to `id(fan_pwm)->set_level(...)` so the active preset stays intact.
+fan:
+  - platform: speed
+    id: purifier_fan
+    name: "Air Purifier"
+    output: fan_pwm
+    speed_count: 100
+    restore_mode: RESTORE_DEFAULT_ON
+    preset_modes:
+      - "Auto"
+      - "Silent"
+      - "Print"
+      - "Boost / VOC-Purge"
+    on_preset_set:
+      then:
+        - logger.log:
+            format: "Preset mode changed to: %s"
+            args: ["x.c_str()"]
+        - script.execute: apply_fan_preset
+    on_turn_on:
+      then:
+        - script.execute: apply_fan_preset
+    on_speed_set:
+      then:
+        - lambda: |-
+            float duty = static_cast<float>(id(purifier_fan)->speed) / 100.0f;
+            duty = std::max(0.0f, std::min(1.0f, duty));
+            id(current_pwm_duty) = duty;
+            id(effective_fan_duty).publish_state(duty * 100.0f);
+        - script.execute: update_status_led
+    on_turn_off:
+      then:
+        - lambda: |-
+            id(fan_pwm)->set_level(0.0f);
+            id(current_pwm_duty) = 0.0f;
+            id(effective_fan_duty).publish_state(0.0f);
+        - script.execute: update_status_led
+
+# Optional single WS2812B status LED (controlled via Status LED switch)
+light:
+  - platform: esp32_rmt_led_strip
+    id: status_led
+    pin: ${pin_status_led}
+    num_leds: 1
+    chipset: ws2812
+    rgb_order: GRB
+    internal: true
+    default_transition_length: 300ms
+
+switch:
+  - platform: template
+    id: status_led_enabled
+    name: "Status LED"
+    icon: "mdi:led-on"
+    restore_mode: RESTORE_DEFAULT_ON
+    optimistic: true
+    on_turn_on:
+      then:
+        - script.execute: update_status_led
+    on_turn_off:
+      then:
+        - script.execute: update_status_led
+
+# Configurable thresholds for autonomous Auto mode and filter tracking
+number:
+  - platform: template
+    id: auto_pm25_low
+    name: "Auto PM2.5 Low Threshold"
+    icon: "mdi:blur"
+    unit_of_measurement: "µg/m³"
+    min_value: 1
+    max_value: 100
+    step: 1
+    initial_value: 10
+    restore_value: true
+    optimistic: true
+    entity_category: config
+
+  - platform: template
+    id: auto_pm25_high
+    name: "Auto PM2.5 High Threshold"
+    icon: "mdi:blur-radial"
+    unit_of_measurement: "µg/m³"
+    min_value: 15
+    max_value: 250
+    step: 5
+    initial_value: 50
+    restore_value: true
+    optimistic: true
+    entity_category: config
+
+  - platform: template
+    id: auto_voc_low
+    name: "Auto VOC Low Threshold"
+    icon: "mdi:molecule"
+    min_value: 100
+    max_value: 300
+    step: 5
+    initial_value: 120
+    restore_value: true
+    optimistic: true
+    entity_category: config
+
+  - platform: template
+    id: auto_voc_high
+    name: "Auto VOC High Threshold"
+    icon: "mdi:chemical-weapon"
+    min_value: 150
+    max_value: 500
+    step: 10
+    initial_value: 250
+    restore_value: true
+    optimistic: true
+    entity_category: config
+
+  - platform: template
+    id: filter_lifetime_target
+    name: "Filter Lifetime Target"
+    icon: "mdi:air-filter"
+    unit_of_measurement: "h"
+    min_value: 200
+    max_value: 5000
+    step: 50
+    initial_value: ${default_filter_lifetime_h}
+    restore_value: true
+    optimistic: true
+    entity_category: config
+    on_value:
+      then:
+        - script.execute: update_filter_sensors
+
+# Maintenance & diagnostic buttons
+button:
+  - platform: template
+    id: reset_filter_timer
+    name: "Reset Filter Timer"
+    icon: "mdi:restart"
+    entity_category: config
+    on_press:
+      then:
+        - lambda: |-
+            id(filter_runtime_seconds) = 0.0f;
+            ESP_LOGI("filter", "Filter operating hours counter reset to 0.");
+        - script.execute: update_filter_sensors
+
+  - platform: template
+    id: sen55_manual_clean
+    name: "SEN55 Manual Fan Clean"
+    icon: "mdi:fan-auto"
+    entity_category: diagnostic
+    on_press:
+      then:
+        - sen5x.start_fan_autoclean: sen55_sensor
+
+  - platform: restart
+    name: "Restart"
+    entity_category: diagnostic
+
+# Sensors
+sensor:
+  # Sensirion SEN55 environmental sensor (I2C address 0x69)
+  - platform: sen5x
+    id: sen55_sensor
+    address: 0x69
+    update_interval: 10s
+    store_baseline: true
+    auto_cleaning_interval: 168h
+    pm_1_0:
+      id: sen55_pm1_0
+      name: "PM1.0"
+      accuracy_decimals: 1
+    pm_2_5:
+      id: sen55_pm2_5
+      name: "PM2.5"
+      accuracy_decimals: 1
+    pm_4_0:
+      id: sen55_pm4_0
+      name: "PM4.0"
+      accuracy_decimals: 1
+    pm_10_0:
+      id: sen55_pm10_0
+      name: "PM10"
+      accuracy_decimals: 1
+    voc_index:
+      id: sen55_voc_index
+      name: "VOC Index"
+      accuracy_decimals: 0
+    nox_index:
+      id: sen55_nox_index
+      name: "NOx Index"
+      accuracy_decimals: 0
+    temperature:
+      id: sen55_temperature
+      name: "Temperature"
+      accuracy_decimals: 1
+    humidity:
+      id: sen55_humidity
+      name: "Humidity"
+      accuracy_decimals: 1
+
+  # Fan 1 tachometer (standard 4-pin PC fans emit 2 pulses per revolution)
+  - platform: pulse_counter
+    id: fan1_rpm
+    name: "Fan 1 RPM"
+    pin:
+      number: ${pin_fan1_tach}
+      mode:
+        input: true
+        pullup: true
+    use_pcnt: true
+    internal_filter: 13us
+    count_mode:
+      rising_edge: DISABLE
+      falling_edge: INCREMENT
+    unit_of_measurement: "RPM"
+    accuracy_decimals: 0
+    icon: "mdi:fan"
+    update_interval: 5s
+    filters:
+      - multiply: 0.5
+
+  # Fan 2 tachometer
+  - platform: pulse_counter
+    id: fan2_rpm
+    name: "Fan 2 RPM"
+    pin:
+      number: ${pin_fan2_tach}
+      mode:
+        input: true
+        pullup: true
+    use_pcnt: true
+    internal_filter: 13us
+    count_mode:
+      rising_edge: DISABLE
+      falling_edge: INCREMENT
+    unit_of_measurement: "RPM"
+    accuracy_decimals: 0
+    icon: "mdi:fan"
+    update_interval: 5s
+    filters:
+      - multiply: 0.5
+
+  # Effective PWM duty cycle actually applied (including Auto mode modulation)
+  - platform: template
+    id: effective_fan_duty
+    name: "Effective Fan Duty"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    icon: "mdi:gauge"
+    update_interval: never
+
+  # Cumulative filter operating hours (only counts while fan is actively running)
+  - platform: template
+    id: filter_operating_hours
+    name: "Filter Operating Hours"
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 1
+    icon: "mdi:air-filter"
+    update_interval: never
+
+  # Estimated remaining filter life based on configurable target hours
+  - platform: template
+    id: filter_remaining_life
+    name: "Filter Remaining Life"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    icon: "mdi:progress-clock"
+    update_interval: never
+
+  # Diagnostics
+  - platform: wifi_signal
+    name: "Wi-Fi Signal"
+    update_interval: 60s
+    entity_category: diagnostic
+
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 60s
+    entity_category: diagnostic
+
+# Control & housekeeping scripts
+script:
+  - id: apply_fan_preset
+    mode: restart
+    then:
+      - lambda: |-
+          if (!id(purifier_fan)->state) {
+            id(fan_pwm)->set_level(0.0f);
+            id(current_pwm_duty) = 0.0f;
+            id(effective_fan_duty).publish_state(0.0f);
+            return;
+          }
+
+          if (id(purifier_fan)->has_preset_mode()) {
+            const auto mode = id(purifier_fan)->get_preset_mode();
+            float target_duty = -1.0f;
+
+            if (mode == "Silent") {
+              target_duty = ${pwm_silent};
+            } else if (mode == "Print") {
+              target_duty = ${pwm_print};
+            } else if (mode == "Boost / VOC-Purge") {
+              target_duty = ${pwm_boost};
+            } else if (mode == "Auto") {
+              // Handled asynchronously below via run_auto_control
+              return;
+            }
+
+            if (target_duty >= 0.0f) {
+              target_duty = std::max(0.0f, std::min(1.0f, target_duty));
+              id(fan_pwm)->set_level(target_duty);
+              id(current_pwm_duty) = target_duty;
+              id(auto_smoothed_duty) = target_duty;
+              id(effective_fan_duty).publish_state(target_duty * 100.0f);
+            }
+          } else {
+            // Manual speed mode
+            float duty = static_cast<float>(id(purifier_fan)->speed) / 100.0f;
+            duty = std::max(0.0f, std::min(1.0f, duty));
+            id(fan_pwm)->set_level(duty);
+            id(current_pwm_duty) = duty;
+            id(effective_fan_duty).publish_state(duty * 100.0f);
+          }
+      - if:
+          condition:
+            lambda: |-
+              return id(purifier_fan)->state
+                && id(purifier_fan)->has_preset_mode()
+                && id(purifier_fan)->get_preset_mode() == "Auto";
+          then:
+            - script.execute: run_auto_control
+      - script.execute: update_status_led
+
+  # Autonomous proportional Auto controller (runs locally even if Wi-Fi/HA is down)
+  - id: run_auto_control
+    mode: single
+    then:
+      - lambda: |-
+          if (!id(purifier_fan)->state
+              || !id(purifier_fan)->has_preset_mode()
+              || id(purifier_fan)->get_preset_mode() != "Auto") {
+            return;
+          }
+
+          const float min_duty = ${pwm_auto_min};
+          const float pm25 = id(sen55_pm2_5).state;
+          const float voc = id(sen55_voc_index).state;
+
+          const float pm_low = id(auto_pm25_low).state;
+          const float pm_high = std::max(pm_low + 1.0f, id(auto_pm25_high).state);
+          const float voc_low = id(auto_voc_low).state;
+          const float voc_high = std::max(voc_low + 1.0f, id(auto_voc_high).state);
+
+          float pm_ratio = 0.0f;
+          float voc_ratio = 0.0f;
+
+          if (!std::isnan(pm25)) {
+            pm_ratio = (pm25 - pm_low) / (pm_high - pm_low);
+            pm_ratio = std::max(0.0f, std::min(1.0f, pm_ratio));
+          }
+          if (!std::isnan(voc)) {
+            voc_ratio = (voc - voc_low) / (voc_high - voc_low);
+            voc_ratio = std::max(0.0f, std::min(1.0f, voc_ratio));
+          }
+
+          // Fall back cleanly to min_duty while SEN55 readings are still warming up
+          const float demand = std::max(pm_ratio, voc_ratio);
+          const float raw_target = min_duty + demand * (1.0f - min_duty);
+
+          // Asymmetric exponential smoothing: ramp up fast, ramp down gently
+          const float alpha = (raw_target > id(auto_smoothed_duty)) ? 0.50f : 0.15f;
+          float smoothed = id(auto_smoothed_duty) + alpha * (raw_target - id(auto_smoothed_duty));
+          smoothed = std::max(min_duty, std::min(1.0f, smoothed));
+
+          id(auto_smoothed_duty) = smoothed;
+          id(current_pwm_duty) = smoothed;
+          id(fan_pwm)->set_level(smoothed);
+          id(effective_fan_duty).publish_state(smoothed * 100.0f);
+
+          ESP_LOGD("auto", "PM2.5=%.1f (%.2f), VOC=%.0f (%.2f), target=%.0f%%, out=%.0f%%",
+                   pm25, pm_ratio, voc, voc_ratio, raw_target * 100.0f, smoothed * 100.0f);
+
+  # Optional AQI status LED (green = good, amber = moderate, red = high)
+  - id: update_status_led
+    mode: single
+    then:
+      - lambda: |-
+          if (!id(status_led_enabled).state || !id(purifier_fan)->state) {
+            auto call = id(status_led)->turn_off();
+            call.set_transition_length(300);
+            call.perform();
+            return;
+          }
+
+          const float pm25 = id(sen55_pm2_5).state;
+          const float voc = id(sen55_voc_index).state;
+          const float pm_low = id(auto_pm25_low).state;
+          const float pm_high = std::max(pm_low + 1.0f, id(auto_pm25_high).state);
+          const float voc_low = id(auto_voc_low).state;
+          const float voc_high = std::max(voc_low + 1.0f, id(auto_voc_high).state);
+
+          float pm_ratio = 0.0f;
+          float voc_ratio = 0.0f;
+          if (!std::isnan(pm25)) {
+            pm_ratio = std::max(0.0f, std::min(1.0f, (pm25 - pm_low) / (pm_high - pm_low)));
+          }
+          if (!std::isnan(voc)) {
+            voc_ratio = std::max(0.0f, std::min(1.0f, (voc - voc_low) / (voc_high - voc_low)));
+          }
+
+          const float severity = std::max(pm_ratio, voc_ratio);
+          float r = 0.0f;
+          float g = 1.0f;
+          float b = 0.0f;
+
+          if (severity >= 0.65f) {
+            // Poor air quality -> red
+            r = 1.0f;
+            g = 0.05f;
+            b = 0.0f;
+          } else if (severity >= 0.25f) {
+            // Moderate air quality -> amber/yellow
+            r = 1.0f;
+            g = 0.60f;
+            b = 0.0f;
+          } else {
+            // Good air quality -> green
+            r = 0.0f;
+            g = 1.0f;
+            b = 0.15f;
+          }
+
+          auto call = id(status_led)->turn_on();
+          call.set_rgb(r, g, b);
+          call.set_brightness(0.25f);
+          call.set_transition_length(500);
+          call.perform();
+
+  # Publish filter operating hours and remaining life percentage
+  - id: update_filter_sensors
+    mode: single
+    then:
+      - lambda: |-
+          const float hours = id(filter_runtime_seconds) / 3600.0f;
+          const float target = std::max(1.0f, id(filter_lifetime_target).state);
+          const float remaining = std::max(0.0f, std::min(100.0f, (1.0f - hours / target) * 100.0f));
+          id(filter_operating_hours).publish_state(hours);
+          id(filter_remaining_life).publish_state(remaining);
+
+# Periodic tasks
+interval:
+  - interval: 10s
+    then:
+      - script.execute: run_auto_control
+      - script.execute: update_status_led
+
+  - interval: 60s
+    then:
+      - lambda: |-
+          if (id(purifier_fan)->state && id(current_pwm_duty) > 0.01f) {
+            id(filter_runtime_seconds) += 60.0f;
+          }
+      - script.execute: update_filter_sensors

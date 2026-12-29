@@ -14,8 +14,8 @@ Originally conceived for a compact 3D-printing and electronics workshop (~12 m³
 
 ## 2. Mechanical Concept & Filter Media
 * **Filter Media (IKEA STARKVIND replacement filters):**
-  * **Particulate filter (HEPA class E12):** IKEA part no. `404.619.37` (approx. Ø 300 mm / rounded shape depending on revision — verify exact physical filter dimensions before the final CAD export!).
-  * **Gas filter (activated carbon for VOCs):** IKEA part no. `204.881.36` (installed in series behind the particulate filter).
+  * **Particle filter:** IKEA part no. `304.619.43` | STARKVIND Filter for particle removal | PM2.5 filter cerified according to GB/T 18801 and the AHAM Certification Program
+  * **Gas filter (activated carbon for VOCs):** IKEA part no. `804.881.29` | STARKVIND Filter for gas cleaning | Installed in series behind the particulate filter.
 * **Enclosure (3D-printed):**
   * Designed to print on a 300 × 300 mm build plate (RatRig V-Core 4), printed in PETG or ASA.
   * Slim form factor suited for compact rooms and workshops.

@@ -14,12 +14,12 @@ Originally conceived for a compact 3D-printing and electronics workshop (~12 m³
 
 ## 2. Mechanical Concept & Filter Media
 * **Filter Media (IKEA STARKVIND replacement filters):**
-  * **Particle filter:** IKEA part no. `304.619.43` | STARKVIND Filter for particle removal | PM2.5 filter cerified according to GB/T 18801 and the AHAM Certification Program
-  * **Gas filter (activated carbon for VOCs):** IKEA part no. `804.881.29` | STARKVIND Filter for gas cleaning | Installed in series behind the particulate filter.
+  * **Particle filter:** IKEA part no. `304.619.43` | STARKVIND Filter for particle removal | PM2.5 filter certified according to GB/T 18801 and the AHAM Certification Program
+  * **Gas filter (activated carbon for VOCs):** IKEA part no. `804.881.29` | STARKVIND Filter for gas cleaning | Installed in series behind the particle filter.
 * **Enclosure (3D-printed):**
   * Designed to print on a 300 × 300 mm build plate (RatRig V-Core 4), printed in PETG or ASA.
   * Slim form factor suited for compact rooms and workshops.
-  * Airflow path: large front intake → particulate filter → activated carbon gas filter → sealed plenum (with printed TPU gaskets or closed-cell foam tape to prevent air bypass) → top or side exhaust.
+  * Airflow path: large front intake → particle filter → activated carbon gas filter → sealed plenum (with printed TPU gaskets or closed-cell foam tape to prevent air bypass) → top or side exhaust.
   * Front dead-front display window: thin diffused front wall (approx. 0.4–0.6 mm) + printed pixel light baffle over the 8×16 WS2812B-2020 matrix.
   * Tool-less filter replacement via a removable front cover (e.g., magnets or clips).
 

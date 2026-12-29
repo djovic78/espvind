@@ -22,7 +22,7 @@ To keep collaboration open and accessible to the international community, **all 
 
 ### CAD & Hardware (`cad/`, `hardware/`)
 * Include **editable CAD source files** (e.g., STEP, FreeCAD, or Onshape links) alongside exported STL/3MF meshes so others can modify and review your design.
-* Always verify physical **IKEA STARKVIND** filter dimensions (`404.619.37` particulate filter and `204.881.36` activated carbon gas filter) when proposing fit or sealing changes, as dimensions may vary slightly between production revisions.
+* Always verify physical **IKEA STARKVIND** filter dimensions (`304.619.43` *Filter for particle removal* and `804.881.29` *Filter for gas cleaning*) when proposing fit or sealing changes, as dimensions may vary slightly between production revisions.
 * Preserve and accurately document electrical safety details (mandatory common GND, 3.3 V-only I²C pull-ups, disconnecting external 5 V when flashing over USB, and separate tachometer lines).
 
 ### ESPHome & Software (`esphome/`)

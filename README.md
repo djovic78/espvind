@@ -6,7 +6,7 @@
 
 ## Project Highlights
 
-* **Proven filter media:** Uses affordable, widely available **IKEA STARKVIND** replacement filters (E12 particulate filter + activated carbon gas filter in series).
+* **Proven filter media:** Uses affordable, widely available **IKEA STARKVIND** replacement filters (PM2.5 **Filter for particle removal** `304.619.43` + activated carbon **Filter for gas cleaning** `804.881.29` in series).
 * **Compact 3D-printed enclosure:** Slim form factor designed for a 300 × 300 mm build plate (e.g., RatRig V-Core 4), printed in PETG or ASA with tool-less filter swaps.
 * **Next-gen Sensirion sensing (`SEN65`):** Compact `55.2 × 25.6 × 21.3 mm` all-in-one module (3.3 V, I²C) measuring PM1.0, PM2.5, PM4.0, PM10, VOC Index, NOx Index, temperature, and humidity — with **drop-in upgrade support for `SEN66` (+ CO₂)**.
 * **Dead-front 8×16 RGB LED matrix:** Two compact chained 8×8 **WS2812B-2020** modules behind a diffused printed front and light baffle show color-coded air quality, a red `!` alert, fan duty, and filter warnings with zero burn-in.
@@ -16,7 +16,7 @@
 * **Custom PCB roadmap:** Designed around the castellated **XIAO ESP32-S3** module, standard 6-pin JST GH sensor header, and fixed-voltage power regulation for a straightforward future carrier PCB.
 
 > [!IMPORTANT]
-> **Before final CAD export:** Measure the exact physical dimensions of your IKEA STARKVIND filters (they can vary slightly by production revision) before exporting and printing the enclosure parts (see [SPEC.md](SPEC.md)).
+> **Before final CAD export:** Measure the exact physical dimensions of your IKEA STARKVIND filters (`304.619.43` and `804.881.29`, see [SPEC.md](SPEC.md)) before exporting and printing the enclosure parts.
 
 ---
 
@@ -55,8 +55,8 @@ All core parts are chosen for straightforward EU availability (plus US compatibi
 | **Fans (25 m³ target)** | **Arctic P14 PWM PST** (140 mm, 12 V, 200–1,700 RPM, 0 % stop) | 2× | `Arctic P14 Max` (high boost) or `Noctua NF-A14x25 G2 PWM` (silent) | ~€16–22 |
 | **Power supply** | **Mean Well GST36E12** (12 V DC / 3 A, 36 W, 5.5 × 2.1 mm barrel plug) | 1× | 24 V PSU (if using a 24 V-rated custom PCB & fans) | ~€15–18 |
 | **5 V buck converter** | **Pololu D24V22F5** (fixed 5.0 V / 2.2 A, up to 36 V input, no potentiometer) | 1× | Integrated buck IC on future custom PCB | ~€8–10 |
-| **Particulate filter** | **IKEA STARKVIND E12** (`404.619.37`) | 1× | Verify physical dimensions before CAD export | ~€12–15 |
-| **Gas filter** | **IKEA STARKVIND Activated Carbon** (`204.881.36`) | 1× | Installed in series behind particulate filter | ~€10–13 |
+| **Particle filter** | **IKEA STARKVIND Filter for particle removal** (`304.619.43`) | 1× | PM2.5 filter certified to GB/T 18801 & AHAM | ~€12–15 |
+| **Gas filter** | **IKEA STARKVIND Filter for gas cleaning** (`804.881.29`) | 1× | Activated carbon for VOCs; installed in series behind particle filter | ~€10–13 |
 | **Small parts** | 330 Ω resistor (LED data), 470 µF + 100 µF caps, DC barrel jack, 4-pin headers | — | — | ~€5–10 |
 | **Estimated total** | *(excluding 3D-printer filament & gasket tape)* | | | **~€120–145** |
 

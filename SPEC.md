@@ -1,7 +1,7 @@
-# Project Specification: ESP STARKMOD
+# Project Specification: ESPVIND
 
 ## 1. Project Goal & Context
-**ESP STARKMOD** is a complete DIY smart air purifier based on **ESP32-S3** and **ESPHome**, designed for workshops and small rooms up to **10 m² with a 2.5 m ceiling height (~25 m³ air volume)**.
+**ESPVIND** is a complete DIY smart air purifier based on **ESP32-S3** and **ESPHome**, designed for workshops and small rooms up to **10 m² with a 2.5 m ceiling height (~25 m³ air volume)**.
 Originally conceived for a compact 3D-printing and electronics workshop (~12 m³) housing two open CoreXY 3D printers (RatRig V-Core 3.1 & V-Core 4) and a soldering station, the goal is reliable filtration of ultrafine particles (UFPs) and volatile organic compounds (VOCs) at low noise levels, with full local integration into **Home Assistant** (no cloud or additional hubs) and readiness for **Matter over Wi-Fi**.
 
 ### Design & Sourcing Principles
@@ -61,7 +61,7 @@ Originally conceived for a compact 3D-printing and electronics workshop (~12 m³
 
 ## 5. Repository Structure
 ```text
-ESP STARKMOD/
+espvind/
 ├── README.md                    # Project overview, BOM with EU pricing, setup & HA guide
 ├── SPEC.md                      # This technical specification
 ├── CONTRIBUTING.md              # Contribution guidelines & relicensing policy
@@ -69,7 +69,7 @@ ESP STARKMOD/
 ├── LICENSES/                    # Full SPDX license texts
 ├── .gitignore                   # Excludes ESPHome build artifacts (.esphome/), secrets, CAD temp files
 ├── esphome/
-│   ├── esp-starkmod.yaml        # Main ESPHome configuration (XIAO ESP32-S3 + SEN65 + 8x16 matrix)
+│   ├── espvind.yaml             # Main ESPHome configuration (XIAO ESP32-S3 + SEN65 + 8x16 matrix)
 │   └── secrets.yaml.example     # Template for Wi-Fi, OTA & API keys
 ├── cad/                         # CAD source files & exports (STEP, STL, Onshape/FreeCAD)
 ├── hardware/                    # Wiring plan & future custom PCB files

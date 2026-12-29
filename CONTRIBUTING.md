@@ -1,6 +1,6 @@
-# Contributing to ESP STARKMOD
+# Contributing to ESPVIND
 
-Thank you for your interest in contributing to **ESP STARKMOD**! Community feedback, bug reports, CAD improvements, and firmware enhancements are warmly welcome.
+Thank you for your interest in contributing to **ESPVIND**! Community feedback, bug reports, CAD improvements, and firmware enhancements are warmly welcome.
 
 ---
 
@@ -28,8 +28,8 @@ To keep collaboration open and accessible to the international community, **all 
 ### ESPHome & Software (`esphome/`)
 * **Never commit secrets** (`secrets.yaml`, Wi-Fi credentials, API keys, or OTA passwords).
 * Keep the on-device **`Auto` mode autonomous** — core air quality control must continue working locally even when Wi-Fi or Home Assistant is unavailable.
-* Validate your configuration before opening a PR (e.g., `esphome config esphome/esp-starkmod.yaml` and a test compile if hardware is available).
-* Document any new or changed GPIO assignments in both `esphome/esp-starkmod.yaml` and `hardware/wiring.md`.
+* Validate your configuration before opening a PR (e.g., `esphome config esphome/espvind.yaml` and a test compile if hardware is available).
+* Document any new or changed GPIO assignments in both `esphome/espvind.yaml` and `hardware/wiring.md`.
 
 ---
 

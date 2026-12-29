@@ -1,6 +1,6 @@
-# ESP STARKMOD
+# ESPVIND
 
-**ESP STARKMOD** is a complete DIY smart air purifier powered by **Seeed Studio XIAO ESP32-S3** and **ESPHome**, designed for workshops and small rooms up to **10 m² × 2.5 m (~25 m³ air volume)**. It focuses on reliable filtration of ultrafine particles (UFPs) and volatile organic compounds (VOCs) from 3D printing and soldering at low noise levels, with **100 % local Home Assistant integration** (no cloud or proprietary hubs) and hardware readiness for **Matter over Wi-Fi**.
+**ESPVIND** is a complete DIY smart air purifier powered by **Seeed Studio XIAO ESP32-S3** and **ESPHome**, designed for workshops and small rooms up to **10 m² × 2.5 m (~25 m³ air volume)**. It focuses on reliable filtration of ultrafine particles (UFPs) and volatile organic compounds (VOCs) from 3D printing and soldering at low noise levels, with **100 % local Home Assistant integration** (no cloud or proprietary hubs) and hardware readiness for **Matter over Wi-Fi**.
 
 ---
 
@@ -23,7 +23,7 @@
 ## Repository Structure
 
 ```text
-ESP STARKMOD/
+espvind/
 ├── README.md                    # Project overview, BOM, setup & HA integration guide
 ├── SPEC.md                      # Technical specification
 ├── CONTRIBUTING.md              # Contribution guidelines & relicensing policy
@@ -33,7 +33,7 @@ ESP STARKMOD/
 │   └── CC-BY-NC-SA-4.0.txt
 ├── .gitignore                   # Excludes .esphome/, secrets.yaml, Python/OS/CAD temp files
 ├── esphome/
-│   ├── esp-starkmod.yaml        # Production ESPHome configuration
+│   ├── espvind.yaml             # Production ESPHome configuration
 │   └── secrets.yaml.example     # Template for Wi-Fi, OTA & API encryption keys
 ├── hardware/
 │   └── wiring.md                # Wiring plan, Mermaid diagram & pinout tables
@@ -98,7 +98,7 @@ openssl rand -base64 32   # Generates a 32-byte Base64 key for api_encryption_ke
 > Disconnect the external `5 V` rail from the Pololu buck converter to the XIAO `5V` pin before connecting USB-C.
 
 ```bash
-esphome run esphome/esp-starkmod.yaml
+esphome run esphome/espvind.yaml
 ```
 
 Alternatively, compile and flash via the **ESPHome Dashboard** add-on in Home Assistant. After the initial flash, all subsequent updates are delivered wirelessly via **OTA**.
@@ -107,7 +107,7 @@ Alternatively, compile and flash via the **ESPHome Dashboard** add-on in Home As
 
 1. On first boot, the XIAO ESP32-S3 joins your Wi-Fi and is automatically discovered in Home Assistant under **Settings → Devices & Services** via **ESPHome**.
 2. Click **Configure** and enter the `api_encryption_key` from your `secrets.yaml`.
-3. If Wi-Fi is unreachable, the device brings up a fallback hotspot (`ESP-STARKMOD-Fallback`) using `ap_password`.
+3. If Wi-Fi is unreachable, the device brings up a fallback hotspot (`ESPVIND-Fallback`) using `ap_password`.
 
 ### 4. Exposed Entities
 
@@ -138,3 +138,9 @@ This project is dual-licensed (see [LICENSE](LICENSE)):
 * **Hardware, CAD & Documentation** (`cad/`, `hardware/`, `docs/`, `SPEC.md`, `README.md`, `CONTRIBUTING.md`, images, and diagrams): **`CC-BY-NC-SA-4.0`** — full text in [LICENSES/CC-BY-NC-SA-4.0.txt](LICENSES/CC-BY-NC-SA-4.0.txt).
 
 Commercial use, assembled unit sales, or DIY kit sales based on the hardware, CAD, or documentation files require prior written permission from the copyright holder.
+
+---
+
+## Disclaimer
+
+**ESPVIND** is an independent open-source DIY project and is not affiliated with, endorsed by, or sponsored by Inter IKEA Systems B.V. or IKEA. **IKEA** and **STARKVIND** are registered trademarks of Inter IKEA Systems B.V. and are mentioned solely to identify compatible off-the-shelf replacement filters.

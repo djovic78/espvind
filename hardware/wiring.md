@@ -1,6 +1,6 @@
-# Wiring Plan – ESP STARKMOD
+# Wiring Plan – ESPVIND
 
-This document describes the v1 electrical wiring of **ESP STARKMOD**, based on the **Seeed Studio XIAO ESP32-S3 (Pre-Soldered)**, a **Sensirion SEN65** (3.3 V, I²C `0x6B`), dual **Arctic P14 PWM PST** 140 mm fans (12 V, 25 kHz PWM), a **Mean Well GST36E12** (12 V / 3 A) external PSU, a **Pololu D24V22F5** fixed 5.0 V buck converter, and a compact **8×16 WS2812B-2020** RGB LED matrix (2× 8×8 chained).
+This document describes the v1 electrical wiring of **ESPVIND**, based on the **Seeed Studio XIAO ESP32-S3 (Pre-Soldered)**, a **Sensirion SEN65** (3.3 V, I²C `0x6B`), dual **Arctic P14 PWM PST** 140 mm fans (12 V, 25 kHz PWM), a **Mean Well GST36E12** (12 V / 3 A) external PSU, a **Pololu D24V22F5** fixed 5.0 V buck converter, and a compact **8×16 WS2812B-2020** RGB LED matrix (2× 8×8 chained).
 
 ---
 

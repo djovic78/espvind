@@ -1,4 +1,4 @@
-# ESP STARKMOD - Production ESPHome Configuration
+# ESPVIND - Production ESPHome Configuration
 # DIY Smart Air Purifier for Workshops & Rooms up to 10 m² x 2.5 m (~25 m³)
 # Hardware: Seeed Studio XIAO ESP32-S3 (8 MB Flash / 8 MB PSRAM),
 #           Sensirion SEN65 (3.3 V, I2C 0x6B; drop-in compatible with SEN66),
@@ -6,8 +6,8 @@
 #           Compact 8x16 WS2812B-2020 RGB LED Matrix (2x 8x8 chained).
 
 substitutions:
-  device_name: esp-starkmod
-  friendly_name: "ESP STARKMOD"
+  device_name: espvind
+  friendly_name: "ESPVIND"
 
   # Seeed Studio XIAO ESP32-S3 GPIO mapping
   # D4 = GPIO5  (I2C SDA)     -> Sensirion SEN65 Pin 3 (+ optional I2C OLED)
@@ -73,7 +73,7 @@ wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
   ap:
-    ssid: "ESP-STARKMOD-Fallback"
+    ssid: "ESPVIND-Fallback"
     password: !secret ap_password
 
 captive_portal:

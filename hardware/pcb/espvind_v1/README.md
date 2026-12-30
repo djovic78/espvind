@@ -2,7 +2,7 @@
 
 KiCad 10 project for the **ESPVIND v1** pure through-hole (THT) carrier board, designed for easy hand-soldering and direct mechanical integration into the 3D-printed enclosure.
 
-This board hosts a socketed **Seeed Studio XIAO ESP32-S3 (Pre-Soldered)** and a socketed **Pololu D24V22F5** fixed `5.0 V` step-down regulator, providing clean power distribution, USB-C backfeed protection, dual 4-pin PWM fan headers with individual tachometer lines, `3.3 V` I²C sensor/OLED headers with external `10 kΩ` pull-ups, the WS2812B-2020 LED matrix feed with `330 Ω` series resistor, and reserve expansion headers.
+This board hosts a socketed **Seeed Studio XIAO ESP32-S3 (Pre-Soldered)** and a **RECOM R-78K5.0-2.0** fixed `5.0 V / 2.0 A` SIP-3 step-down regulator (TO-220/7805 pin-compatible, drop-in compatible with `Murata OKI-78SR-5/1.5-W36-C`, `Mean Well N7805-2C`, and `TRACO TSR 2-2450`), providing clean power distribution, USB-C backfeed protection, dual 4-pin PWM fan headers with individual tachometer lines, `3.3 V` I²C sensor/OLED headers with external `10 kΩ` pull-ups, the WS2812B-2020 LED matrix feed with `330 Ω` series resistor, and reserve expansion headers.
 
 ---
 
@@ -15,7 +15,7 @@ This board hosts a socketed **Seeed Studio XIAO ESP32-S3 (Pre-Soldered)** and a 
 | **Mounting holes (`H1`–`H4`)** | `4× Ø 3.2 mm` (M3) | Centers at `(4.0, 4.0)`, `(76.0, 4.0)`, `(4.0, 51.0)`, `(76.0, 51.0)` mm |
 | **Mounting hole grid** | `72.0 × 47.0 mm` | Keep standoffs ≤ Ø 6.0 mm OD to maintain clearance |
 | **XIAO USB-C edge position** | Centered at `x = 58.0 mm`, top edge `y = 0.0 mm` | Align enclosure USB-C cutout with `x = 58.0 mm` (top edge) |
-| **Approx. max component height** | `~16–18 mm` above PCB top | Driven by socketed XIAO ESP32-S3, Pololu D24V22F5, and vertical headers (plus plug/wire bend allowance) |
+| **Approx. max component height** | `~17.5 mm` above PCB top | Driven by the vertical SIP-3 RECOM R-78K5.0-2.0 (`11.5 × 8.5 × 17.5 mm`), socketed XIAO ESP32-S3, and vertical headers (plus plug/wire bend allowance) |
 | **3D STEP model** | [`exports/espvind_v1.step`](exports/espvind_v1.step) | Generated via `kicad-cli` for direct CAD import |
 | **Schematic PDF** | [`exports/espvind_v1_schematic.pdf`](exports/espvind_v1_schematic.pdf) | Full A4 schematic export |
 
@@ -29,7 +29,7 @@ This board hosts a socketed **Seeed Studio XIAO ESP32-S3 (Pre-Soldered)** and a 
 
 > [!WARNING]
 > **USB-C 5 V Backfeed Protection (`D1` + `JP1`):**
-> `D1` (`1N5819` Schottky diode) prevents USB-C `5 V` from backfeeding into the Pololu `D24V22F5` output. For extra safety when flashing over USB-C while 12 V power is connected, remove the jumper cap on **`JP1` (`5V-EN`)**. Reinstall `JP1` for standalone `12 V` operation.
+> `D1` (`1N5819` Schottky diode) prevents USB-C `5 V` from backfeeding into the RECOM `R-78K5.0-2.0` output. For extra safety when flashing over USB-C while 12 V power is connected, remove the jumper cap on **`JP1` (`5V-EN`)**. Reinstall `JP1` for standalone `12 V` operation.
 
 ---
 
@@ -55,7 +55,7 @@ This board hosts a socketed **Seeed Studio XIAO ESP32-S3 (Pre-Soldered)** and a 
 | Ref | Qty | Value / Part | Footprint | Notes |
 | :--- | :---: | :--- | :--- | :--- |
 | `U1` | 1 | **Seeed Studio XIAO ESP32-S3** (Pre-Soldered) | `espvind_v1:Seeed_XIAO_ESP32S3_THT` | Mount via two 1×7 female pin headers (`15.24 mm` row spacing) |
-| `U2` | 1 | **Pololu D24V22F5** (fixed `5.0 V / 2.2 A` buck) | `espvind_v1:Pololu_D24V22F5_THT` | Mount via 1×5 female or male header |
+| `U2` | 1 | **RECOM R-78K5.0-2.0** (fixed `5.0 V / 2.0 A`, `6.5–36 V` in, SIP-3) | `Converter_DCDC:Converter_DCDC_RECOM_R-78B-2.0_THT` | TO-220/7805 pin-compatible; drop-in with `Murata OKI-78SR-5/1.5-W36-C`, `Mean Well N7805-2C`, `TRACO TSR 2-2450` (soldered or 1×3 female socket) |
 | `F1` | 1 | `3A_PTC` (`MF-RG300` or eq.) | `Fuse:Fuse_Bourns_MF-RG300` | Resettable inline fuse on `+12V` input |
 | `D1` | 1 | `1N5819` Schottky diode | `Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal` | USB-C `5 V` backfeed protection |
 | `C1` | 1 | `470 µF / 25 V` electrolytic | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | `+12V` bulk decoupling |

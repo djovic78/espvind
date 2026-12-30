@@ -708,168 +708,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "espvind_v1:Pololu_D24V22F5"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "U"
-				(at 2.54 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Pololu_D24V22F5"
-				(at 0 -2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "espvind_v1:Pololu_D24V22F5_THT"
-				(at 0 -5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-				(hide yes)
-			)
-			(property "Datasheet" "https://www.pololu.com/product/2858"
-				(at 0 -7.62 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-				(hide yes)
-			)
-			(property "Description" "Pololu D24V22F5 5.0 V fixed step-down voltage regulator (up to 36 V in, 2.2-2.5 A out)"
-				(at 0 -10.16 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-				(hide yes)
-			)
-			(property "ki_keywords" "Pololu D24V22F5 buck converter 5V regulator"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-				(hide yes)
-			)
-			(symbol "Pololu_D24V22F5_0_1"
-				(rectangle
-					(start -7.62 -6.35)
-					(end 7.62 6.35)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "Pololu_D24V22F5_1_1"
-				(pin power_in line
-					(at -10.16 2.54 0)
-					(length 2.54)
-					(name "VIN"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -10.16 0 0)
-					(length 2.54)
-					(name "EN"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at -10.16 -2.54 0)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_out line
-					(at 10.16 2.54 180)
-					(length 2.54)
-					(name "VOUT"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin open_collector line
-					(at 10.16 -2.54 180)
-					(length 2.54)
-					(name "PG"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-		)
 		(symbol "Device:D_Schottky"
 			(pin_numbers
 				(hide yes)
@@ -2633,6 +2471,164 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Converter_DCDC:R-78B5.0-2.0"
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -3.81 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R-78B5.0-2.0"
+				(at 0 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Converter_DCDC:Converter_DCDC_RECOM_R-78B-2.0_THT"
+				(at 1.27 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "https://www.recom-power.com/pdf/Innoline/R-78Bxx-2.0.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "2A Step-Down DC/DC-Regulator, 6.5-32V input, 5.0V fixed Output Voltage, LM78xx replacement, -40°C to +85°C, SIP3"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "dc-dc recom Step-Down DC/DC-Regulator"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Converter*DCDC*RECOM*R*78B*2.0*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R-78B5.0-2.0_0_1"
+				(rectangle
+					(start -5.08 1.905)
+					(end 5.08 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "R-78B5.0-2.0_1_1"
+				(pin power_in line
+					(at -7.62 0 0)
+					(length 2.54)
+					(name "IN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 7.62 0 180)
+					(length 2.54)
+					(name "OUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x02")
@@ -2950,94 +2946,6 @@
 			(project "espvind_v1"
 				(path "/ea7a1af8-df3a-4ff9-8226-5045be61fba3"
 					(reference "C2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "espvind_v1:Pololu_D24V22F5")
-		(at 127 50.8 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "fd7c49f2-2602-4765-9c08-03561b2486a7")
-		(property "Reference" "U2"
-			(at 127.0 44.45 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "Pololu_D24V22F5"
-			(at 127.0 42.926 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "espvind_v1:Pololu_D24V22F5_THT"
-			(at 127 45.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.pololu.com/product/2858"
-			(at 127 43.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Pololu D24V22F5 5.0 V fixed step-down voltage regulator (up to 36 V in, 2.2-2.5 A out)"
-			(at 127 40.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "47be64a3-cc0c-42cf-9e2b-d5364a7a2b9a")
-		)
-		(pin "2"
-			(uuid "e3598446-30ff-4823-9633-e5923c3435ff")
-		)
-		(pin "3"
-			(uuid "0c3543a1-1221-4a11-89b5-23e6d12c241b")
-		)
-		(pin "4"
-			(uuid "d06f38a4-9087-4952-b0db-f6ba22795bc6")
-		)
-		(pin "5"
-			(uuid "9fdc4c4f-d139-4986-aee8-38245b104a99")
-		)
-		(instances
-			(project "espvind_v1"
-				(path "/ea7a1af8-df3a-4ff9-8226-5045be61fba3"
-					(reference "U2")
 					(unit 1)
 				)
 			)
@@ -3671,36 +3579,6 @@
 		)
 		(uuid "0d17dcf5-689e-432d-b53f-99e4ba9b162b")
 	)
-	(label "+12V"
-		(at 111.76 48.26 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "c9fe275c-6dda-4ac6-9ff1-08d7df4e3b13")
-	)
-	(label "GND"
-		(at 111.76 53.34 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "9b5f5604-e90a-473b-a421-33cee9628e6a")
-	)
-	(label "+5V"
-		(at 142.24 48.26 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "5264609c-3cff-4f27-b4ba-b0165d138b9e")
-	)
 	(label "+5V"
 		(at 157.48 54.61 90)
 		(effects
@@ -3890,36 +3768,6 @@
 			(type default)
 		)
 		(uuid "83ca4806-8d61-45cb-ad18-de8b764d2a1d")
-	)
-	(wire
-		(pts
-			(xy 116.84 48.26) (xy 111.76 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ad4d68c3-c454-48d6-adbe-51684f16d4bc")
-	)
-	(wire
-		(pts
-			(xy 116.84 53.339999999999996) (xy 111.76 53.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "643ca58d-2899-4a8b-b3a8-23b6ec08cb68")
-	)
-	(wire
-		(pts
-			(xy 137.16 48.26) (xy 142.24 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0cf4f4c7-27f7-42a3-995c-ad93a55029b3")
 	)
 	(wire
 		(pts
@@ -6341,14 +6189,6 @@
 		(uuid "51907662-554f-457c-8014-7f157d1f5cac")
 	)
 	(no_connect
-		(at 137.16 53.339999999999996)
-		(uuid "d350b9c8-4921-4bcb-bf93-5cc4244c7770")
-	)
-	(no_connect
-		(at 116.84 50.8)
-		(uuid "bfb1ffcf-15b6-4bce-b8e8-380b22b73172")
-	)
-	(no_connect
 		(at 132.08 121.91999999999999)
 		(uuid "65968439-a850-447d-bbc2-34791b0c6b79")
 	)
@@ -6499,6 +6339,151 @@
 			(type default)
 		)
 		(uuid "da0d13c6-d9d8-48d7-ac26-84789c2dc67e")
+	)
+	(symbol
+		(lib_id "Converter_DCDC:R-78B5.0-2.0")
+		(at 127 50.8 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ea31b836-23e9-4e1c-9f63-369d4fc96fbb")
+		(property "Reference" "U2"
+			(at 127.0 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R-78K5.0-2.0"
+			(at 127.0 45.466 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Converter_DCDC:Converter_DCDC_RECOM_R-78B-2.0_THT"
+			(at 128.27 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" "https://recom-power.com/pdf/Innoline/R-78K-2.0.pdf"
+			(at 127 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "RECOM R-78K5.0-2.0 5.0 V / 2.0 A SIP-3 DC-DC buck converter (6.5-36 V in)"
+			(at 127 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d5a0d133-7c7d-4387-9bce-30b88dc91025")
+		)
+		(pin "2"
+			(uuid "f90ed76c-a099-4535-a2d4-b57305dd08c6")
+		)
+		(pin "3"
+			(uuid "e1cc2705-e9d6-4087-bd4c-25fbf06aa393")
+		)
+		(instances
+			(project "espvind_v1"
+				(path "/ea7a1af8-df3a-4ff9-8226-5045be61fba3"
+					(reference "U2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "+12V"
+		(at 114.3 50.8 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "02e43b9c-645e-496e-992f-691a95641c6d")
+	)
+	(label "GND"
+		(at 127.0 63.5 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ba2e7b78-e2e4-4b18-a206-708f1c58c259")
+	)
+	(label "+5V"
+		(at 139.7 50.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1ef38986-2a76-4c44-8e52-6516612357dd")
+	)
+	(wire
+		(pts
+			(xy 119.38 50.8) (xy 114.3 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "887d8b3e-d06c-4b10-afaf-fc5d65292d00")
+	)
+	(wire
+		(pts
+			(xy 127.0 58.419999999999995) (xy 127.0 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "500d2bb2-78b1-487d-999d-d5ee835542cc")
+	)
+	(wire
+		(pts
+			(xy 134.62 50.8) (xy 139.7 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e560eb42-9650-4e52-a2a2-baded541e5db")
 	)
 	(sheet_instances
 		(path "/"

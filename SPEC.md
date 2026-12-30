@@ -41,7 +41,7 @@ Originally conceived for a compact 3D-printing and electronics workshop (~12 m³
   * Driven via **25 kHz 4-pin PWM** + individual tachometer signals for single-fan fault detection.
 * **Power Supply:**
   * External **Mean Well GST36E12** (**12 V DC / 3 A**, 36 W, 5.5 × 2.1 mm barrel plug) — keeps mains voltage completely outside the 3D-printed enclosure.
-  * **Pololu D24V22F5** fixed **5.0 V / 2.2 A** DC-DC buck converter (no adjustment potentiometer that could drift or be mis-set; up to 36 V input rating).
+  * **RECOM R-78K5.0-2.0** fixed 5.0 V / 2.0 A SIP-3 DC-DC buck converter (6.5–36 V input, TO-220/7805 pin-compatible, no potentiometer; drop-in compatible with Murata OKI-78SR-5/1.5-W36-C, Mean Well N7805-2C, and TRACO TSR 2-2450).
   * Future custom PCB: integrated 4.5–28 V → 5 V buck IC (supporting optional 24 V fan builds) plus a dedicated 500 mA 3.3 V LDO for the SEN65/SEN66.
 
 ---

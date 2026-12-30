@@ -1,6 +1,6 @@
 # Wiring Plan – ESPVIND
 
-This document describes the v1 electrical wiring of **ESPVIND**, based on the **Seeed Studio XIAO ESP32-S3 (Pre-Soldered)**, a **Sensirion SEN65** (3.3 V, I²C `0x6B`), dual **Arctic P14 PWM PST** 140 mm fans (12 V, 25 kHz PWM), a **Mean Well GST36E12** (12 V / 3 A) external PSU, a **Pololu D24V22F5** fixed 5.0 V buck converter, and a compact **8×16 WS2812B-2020** RGB LED matrix (2× 8×8 chained).
+This document describes the v1 electrical wiring of **ESPVIND**, based on the **Seeed Studio XIAO ESP32-S3 (Pre-Soldered)**, a **Sensirion SEN65** (3.3 V, I²C `0x6B`), dual **Arctic P14 PWM PST** 140 mm fans (12 V, 25 kHz PWM), a **Mean Well GST36E12** (12 V / 3 A) external PSU, a **RECOM R-78K5.0-2.0** fixed 5.0 V / 2.0 A SIP-3 buck converter, and a compact **8×16 WS2812B-2020** RGB LED matrix (2× 8×8 chained).
 
 ---
 
@@ -16,14 +16,14 @@ This document describes the v1 electrical wiring of **ESPVIND**, based on the **
 
 > [!WARNING]
 > **A common ground (Common GND) is mandatory!**
-> Tie the `GND` reference of the 12 V PSU, Pololu buck converter, XIAO ESP32-S3, SEN65, both fans, and both WS2812B-2020 matrix panels solidly together. Without a common ground, neither PWM control nor tachometer feedback nor LED data will operate reliably.
+> Tie the `GND` reference of the 12 V PSU, RECOM R-78K5.0-2.0 buck converter, XIAO ESP32-S3, SEN65, both fans, and both WS2812B-2020 matrix panels solidly together. Without a common ground, neither PWM control nor tachometer feedback nor LED data will operate reliably.
 
 > [!WARNING]
 > **Never feed USB-C 5 V and external 5 V in parallel without protection!**
-> Disconnect the external `5 V` wire from the Pololu buck converter going to the XIAO **`5V`** pin before flashing over USB-C (or add a Schottky diode in forward bias on the future custom PCB).
+> Disconnect the external `5 V` wire from the RECOM R-78K5.0-2.0 buck converter going to the XIAO **`5V`** pin before flashing over USB-C (or add a Schottky diode in forward bias on the future custom PCB).
 
 * **Main PSU:** External **Mean Well GST36E12** (`12 V DC / 3 A`, 36 W, 5.5 × 2.1 mm barrel plug) — keeps mains voltage completely outside the 3D-printed enclosure.
-* **5 V Buck Converter:** **Pololu D24V22F5** (fixed `5.0 V / 2.2 A`, up to `36 V` input, **no potentiometer** that could drift or be accidentally turned up to 12 V). Supplies XIAO `5V` pin and the 8×16 WS2812B-2020 matrix.
+* **5 V Buck Converter:** **RECOM R-78K5.0-2.0** (fixed `5.0 V / 2.0 A`, `6.5–36 V` input, TO-220/7805 pin-compatible SIP-3, **no potentiometer**; drop-in compatible with `Murata OKI-78SR-5/1.5-W36-C`, `Mean Well N7805-2C`, and `TRACO TSR 2-2450`). Supplies XIAO `5V` pin and the 8×16 WS2812B-2020 matrix.
 * **Decoupling Capacitors:** Recommended `470 µF / 16 V` (or `35 V`) electrolytic + `100 nF` ceramic across the 12 V fan rail, `470 µF / 10 V` close to the WS2812B-2020 `5 V`/`GND` feed, and `100 µF / 6.3 V+` near SEN65 `VDD`/`GND`.
 * **Inline Fuse:** Optional 2–3 A slow-blow inline fuse on the `+12 V` main feed protects against accidental shorts inside the enclosure.
 
@@ -34,7 +34,7 @@ This document describes the v1 electrical wiring of **ESPVIND**, based on the **
 ```mermaid
 flowchart LR
     PSU["Mean Well GST36E12 (12V / 3A)"]
-    BUCK["Pololu D24V22F5 (Fixed 5.0V / 2.2A)"]
+    BUCK["RECOM R-78K5.0-2.0 (SIP-3, 5.0V / 2.0A)"]
     XIAO["Seeed XIAO ESP32-S3"]
     SEN["Sensirion SEN65 (JST GH 6-Pin, 3.3V)"]
     FAN1["Arctic P14 PWM PST #1 (12V)"]
@@ -80,7 +80,7 @@ All ESP32-S3 GPIOs operate strictly at **3.3 V logic** and are **not 5 V toleran
 
 | XIAO Pin | ESP32-S3 GPIO | Signal / Function | Target Component | Electrical Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `5V` | — | `+5.0 V` input | Pololu D24V22F5 `VOUT` | Disconnect when flashing via USB-C |
+| `5V` | — | `+5.0 V` input | RECOM R-78K5.0-2.0 Pin 3 (`VOUT`) | Disconnect when flashing via USB-C |
 | `3V3` | — | `+3.3 V` output | SEN65 Pin 1 (`VDD`) | ~80 mA typ., up to 200 mA peak (+ `100 µF` cap) |
 | `GND` | — | Ground (`Common GND`) | PSU / Buck / SEN65 / Fans / Matrices | Star-ground wiring recommended |
 | `D0` | `GPIO1` | `PWM` (25 kHz LEDC) | Fan 1 & Fan 2 Pin 4 (`PWM`, parallel) | 3.3 V push-pull meets Intel 4-pin PWM spec |
@@ -129,7 +129,7 @@ The **SEN65** and **SEN66** share an identical 6-pin connector, mechanical envel
 
 ### 3.4 Compact 8×16 WS2812B-2020 LED Matrix (2× 8×8 Chained)
 
-* **Power:** Feed `+5.0 V` and `GND` from the **Pololu D24V22F5** to **both** 8×8 panels in parallel (do not draw LED matrix current through the XIAO onboard regulator!).
+* **Power:** Feed `+5.0 V` and `GND` from the **RECOM R-78K5.0-2.0** to **both** 8×8 panels in parallel (do not draw LED matrix current through the XIAO onboard regulator!).
 * **Current limit:** At the firmware's dimmed dead-front brightness (~25 % cap), 128 WS2812B-2020 LEDs typically draw `< 100–200 mA` (most pixels are dark during normal operation). Never set all 128 LEDs to full white (`255, 255, 255`) unless your 5 V supply and wiring are rated for the peak draw (~2–3 A depending on 2020 LED spec).
 * **Data chain:** `XIAO D10 (GPIO9)` → `330 Ω resistor` → **Panel 1 `DIN`**, then **Panel 1 `DOUT`** → **Panel 2 `DIN`**.
 * **Logic level note:** WS2812B-2020 panels usually accept 3.3 V data reliably over short wires (< 15 cm). If you see flickering, add a single fast 3.3 V → 5 V buffer (e.g., `74AHCT125`) or power Panel 1 via a slightly dropped ~4.5 V diode rail on the prototype.

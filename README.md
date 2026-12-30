@@ -54,11 +54,11 @@ All core parts are chosen for straightforward EU availability (plus US compatibi
 | **Display (Matrix)** | **Compact 8×16 WS2812B-2020** RGB LED matrix (2× 8×8 chained, ~64 × 32 mm) | 1× | Optional I²C OLED (shares I²C bus, 0 extra GPIOs) | ~€10–14 |
 | **Fans (25 m³ target)** | **Arctic P14 PWM PST** (140 mm, 12 V, 200–1,700 RPM, 0 % stop) | 2× | `Arctic P14 Max` (high boost) or `Noctua NF-A14x25 G2 PWM` (silent) | ~€16–22 |
 | **Power supply** | **Mean Well GST36E12** (12 V DC / 3 A, 36 W, 5.5 × 2.1 mm barrel plug) | 1× | 24 V PSU (if using a 24 V-rated custom PCB & fans) | ~€15–18 |
-| **5 V buck converter** | **Pololu D24V22F5** (fixed 5.0 V / 2.2 A, up to 36 V input, no potentiometer) | 1× | Integrated buck IC on future custom PCB | ~€8–10 |
+| **5 V buck converter** | **RECOM R-78K5.0-2.0** (fixed 5.0 V / 2.0 A, SIP-3, 6.5–36 V in, no potentiometer) | 1× | Drop-in: `Murata OKI-78SR-5/1.5-W36-C`, `Mean Well N7805-2C`, `TRACO TSR 2-2450` (future PCB: integrated buck IC) | ~€4–6 |
 | **Particle filter** | **IKEA STARKVIND Filter for particle removal** (`304.619.43`) | 1× | PM2.5 filter certified to GB/T 18801 & AHAM | ~€12–15 |
-| **Gas filter** | **IKEA STARKVIND Filter for gas cleaning** (`804.881.29`) | 1× | Activated carbon for VOCs; installed in series behind particle filter | ~€10–13 |
+| **Gas filter** | **IKEA STARKVIND Filter for gas cleaning** (`804.881.29`) | 1× | - | ~€10–13 |
 | **Small parts** | 330 Ω resistor (LED data), 470 µF + 100 µF caps, DC barrel jack, 4-pin headers | — | — | ~€5–10 |
-| **Estimated total** | *(excluding 3D-printer filament & gasket tape)* | | | **~€120–145** |
+| **Estimated total** | *(excluding 3D-printer filament & gasket tape)* | | | **~€115–145** |
 
 *Prices are approximate EU retail/distributor estimates (incl. typical VAT where applicable) as of late 2026. The SEN65 bare module is often sold without a cable — include a 6-pin JST GH 1.25 mm jumper harness for breadboard prototyping.*
 
@@ -95,7 +95,7 @@ openssl rand -base64 32   # Generates a 32-byte Base64 key for api_encryption_ke
 ### 2. Initial Flash (USB-C)
 
 > [!WARNING]
-> Disconnect the external `5 V` rail from the Pololu buck converter to the XIAO `5V` pin before connecting USB-C.
+> Disconnect the external `5 V` rail from the 5 V buck converter (`RECOM R-78K5.0-2.0`) to the XIAO `5V` pin before connecting USB-C (on the v1 carrier PCB, remove the `JP1` `5V-EN` jumper cap).
 
 ```bash
 esphome run esphome/espvind.yaml

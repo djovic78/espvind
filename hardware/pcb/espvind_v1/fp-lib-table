@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "espvind_v1")(type "KiCad")(uri "${KIPRJMOD}/espvind_v1.pretty")(options "")(descr "ESPVIND v1 project-local THT footprints (XIAO ESP32-S3, Pololu D24V22F5)"))
+)

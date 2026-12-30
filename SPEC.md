@@ -75,3 +75,9 @@ espvind/
 ├── hardware/                    # Wiring plan & future custom PCB files
 └── docs/                        # Measurements, photos & assembly notes
 ```
+
+---
+
+## 6. Disclaimer
+
+ESPVIND is an independent open-source DIY project and is not affiliated with, endorsed by, or sponsored by Inter IKEA Systems B.V. or IKEA. IKEA and STARKVIND are registered trademarks of Inter IKEA Systems B.V. and are mentioned solely to identify compatible off-the-shelf replacement filters. All other product names and trademarks are the property of their respective owners.
